@@ -17,7 +17,7 @@
 <body>
     <h1 id="titulo">Biblioteca</h1>
     <section class="add">
-        <form action="/add" method="POST" id="add">
+        <form action="/add" method="POST" id="add" class="biblio">
 
             <input type="text" name="title" placeholder="Título">
             <input type="text" name="author" placeholder="Autor">
@@ -41,9 +41,9 @@
 
         stopin.addEventListener("submit", async (event) => {
             let libro = {};
-            
+
             event.preventDefault();
-           
+
             console.log("Envío cancelado:", event.defaultPrevented);
             const datos = new FormData(stopin);
 
@@ -79,7 +79,7 @@
 
                 document.getElementById("statement").textContent = `${addRe.mensaje} : ${addRe.libro.title}`;
                 await cargarLibros();
- stopin.reset();
+                stopin.reset();//limpia el 
             } catch (error) {
                 console.log(error);
                 document.getElementById("statement").textContent = "No se pudo conectar con el servidor";
@@ -96,8 +96,7 @@
     <section class="search">
         <h2 id="buscar">Busca tu libro</h2>
         <form action="/search">
-
-            <button type="submit">Buscar</button>
+            <button type="submit" id="butBus">Buscar</button>
         </form>
     </section>
 
@@ -144,13 +143,16 @@
                 button2.textContent = 'Modificar';
                 button2.type = "button";
                 div.appendChild(button2);
+                const inputS = document.createElement("input");
                 agregarBooks.appendChild(div);
 
+
                 deleteLibros(button, book);
+                changeLibros(button2,book);
             })
         }
 
-         function deleteLibros(button, book) {
+        function deleteLibros(button, book) {
 
             button.addEventListener("click", async (event) => {
                 try {
@@ -172,6 +174,14 @@
                 } finally {
                     button.disabled = false;
                 }
+            });
+        }
+
+        function changeLibros(button2,book) {
+            button2.addEventListener("click", async () => {
+
+                window.location.href = `/edit?id=${book.id}`;
+
             });
         }
 

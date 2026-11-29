@@ -105,6 +105,7 @@ cursor: pointer;
  padding-top: 10px;
 }
 
+
 button:active {
   background-color: #6f00ffa4; /* Color al presionar (rojo) */
 }

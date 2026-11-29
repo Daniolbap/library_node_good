@@ -38,7 +38,7 @@ router.post("/add", async (req, res) => {
 
 router.delete("/delete/:id", async (req, res) => {
   try {
-    const id = Number(req.params.id);
+    const id = Number(req.params.id);//params obtiene los parametros de la ruta /:id
     if (id <= 0 || Number.isInteger(id) !== true) {
       console.log("id no valida");
       return res.status(400).json({
@@ -73,7 +73,7 @@ router.get("/edit", async (req, res) => {
   const id = req.query.id; //query porque estoy necesitando el dato de sql
 
   try {
-    const result = await db.query("SELECT * FROM books WHERE id = $1 ", [id]);
+    const result = await db.query("SELECT * FROM books WHERE id = $1", [id]);
     const book = result.rows[0];
     if (!book) {
       return res.send("no existe el libro ");
@@ -88,27 +88,38 @@ router.get("/edit", async (req, res) => {
   console.log(id);
 });
 
-router.post("/edit", async (req, res) => {
-  const id = req.body.id;
+router.patch("/edit", async (req, res) => {
+  const id = Number(req.body.id);
   const libro = prepararLibro(req.body.title, req.body.author, req.body.genre);
 
   if (!comprobarLibroAutor(libro)) {
-    return res.send("debes llenar los campos");
+     return res.status(400).json({
+      error: "debes llenar los campos",
+    });
   }
 
   try {
     const result = await db.query(
-      "UPDATE books SET title = $1, author = $2, genre = $3 WHERE id = $4 ",
+      "UPDATE books SET title = $1, author = $2, genre = $3 WHERE id = $4 RETURNING *",
       [libro.title, libro.author, libro.genre, id],
     );
     if (result.rowCount === 0) {
-      return res.send("No existe el libro");
+      return res.status(404).json({
+        error: "No se encontro el libro",
+      });
     }
+
+    return res.status(200).json({
+      mensaje: "Libro actualizado",
+      libro: result.rows[0],
+    });
   } catch (error) {
     console.error(error);
-    return res.status(500).send("Error del servidor");
+    res.status(500).json({
+      error: "Error del servidor",
+    });
   }
-  res.redirect("/");
+  
   console.log(id, libro.title, libro.author, libro.author);
 });
 

@@ -1,42 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style/style.css">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style/style.css">
+  <title>Document</title>
 </head>
+
 <body>
-    <h1>Editar libro</h1>
+  <h1>Editar libro</h1>
 
-<form action="/edit" method="POST">
+  <form action="/edit" method="POST" id="formEdit">
 
-  <input
-    type="text"
-    name="title"
-    value="<%= book.title %>"
-  >
+    <input type="text" name="title" value="<%= book.title %>">
 
-  <input
-    type="text"
-    name="author"
-    value="<%= book.author %>"
-  >
+    <input type="text" name="author" value="<%= book.author %>">
 
-    <input
-    type="text"
-    name="genre"
-    value="<%= book.genre %>"
-  >
+    <input type="text" name="genre" value="<%= book.genre %>">
 
-  <input
-    type="hidden"
-    name="id"
-    value="<%= book.id %>"
-  >
+    <input type="hidden" name="id" value="<%= book.id %>">
 
-  <button type="submit">Guardar cambios</button>
+    <button type="submit" id="subB">Guardar cambios</button>
 
-</form>
+  </form>
+  <h2 id="warning"></h2>
+
+  <section class="volver">
+        <a href="/">volver</a>
+    </section>
+  <script>
+    const editB = document.getElementById("formEdit");
+
+    editB.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const datos = new FormData(editB);
+      let libros = {};
+      let valido = true;
+      for (const [clave, valor] of datos.entries()) {
+        console.log(clave, valor);
+        if (typeof valor !== "string" || valor.trim() == "") {
+          valido = false;
+
+        }
+        libros[clave] = valor;
+      }
+
+      console.log(datos.get("id"));
+      console.log(libros);
+
+
+      try {
+
+        const changeBooks = await fetch(`/edit`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(libros)
+        });
+        if (!changeBooks.ok) {
+             const  msg = await changeBooks.json();
+            console.log(msg.error);
+            document.getElementById("warning").textContent = `El servidor respondió con un error:${msg.error}`;
+             return;
+        }
+
+        const bookChange = await changeBooks.json();
+
+        document.getElementById("warning").textContent = `${bookChange.mensaje} por ${bookChange.libro.title}`;
+      //window.location.href = `/`;
+     
+      } catch (error) {
+        console.log(error);
+        document.getElementById("warning").textContent = "No se pudo conectar con el servidor";
+
+      }
+    })
+  </script>
 </body>
+
 </html>
