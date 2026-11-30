@@ -123,36 +123,9 @@ router.patch("/edit", async (req, res) => {
   console.log(id, libro.title, libro.author, libro.author);
 });
 
-router.get("/search", async (req, res) => {
-  res.render("search.ejs", {
-    books: [],
-    searched: false,
-  });
-});
 
-router.post("/search2", async (req, res) => {
-  const title = req.body.title.trim();
 
-  if (title === "") {
-    return res.send("Debes llenar todos los campos");
-  }
 
-  try {
-    const result = await db.query("SELECT * FROM books WHERE title ILIKE $1", [
-      `%${title}%`,
-    ]);
-
-    console.log(result.rows);
-
-    res.render("search.ejs", {
-      books: result.rows,
-      searched: true,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).send("Error del servidor");
-  }
-});
 
 router.get("/prueba", async (req, res) => {
   try {

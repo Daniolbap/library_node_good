@@ -122,6 +122,10 @@ button:active {
   width: 60px; 
 }
 
+.inBs{
+     margin-bottom: 30px;
+}
+
 .personas  > input[type="number"]{
   padding: 3px 5px;
   font-size: 12px;
@@ -134,4 +138,8 @@ button:active {
  
   
      width: 35px;  
+}
+
+#warningSearch{
+  color: #6e0bac ;
 }

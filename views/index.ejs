@@ -95,21 +95,18 @@
 
     <section class="search">
         <h2 id="buscar">Busca tu libro</h2>
-        <form action="/search">
-            <button type="submit" id="butBus">Buscar</button>
+        <input id="inB" type="search" class="inBs" placeholder="Libro">
+
+        <h2 id="warningSearch"></h2>
+        <section id="list">
+
+        </section>
+        <h1>formulario x</h1>
+        <form id="formulario">
+            <input type="text" placeholder="Nombre">
+            <input type="number" placeholder="Edad">
+            <button type="submit" class="but">Enviar</button>
         </form>
-    </section>
-
-
-    <section id="list">
-
-    </section>
-    <h1>formulario x</h1>
-    <form id="formulario">
-        <input type="text" placeholder="Nombre">
-        <input type="number" placeholder="Edad">
-        <button type="submit" class="but">Enviar</button>
-    </form>
     </section>
 
     <script>
@@ -117,6 +114,9 @@
 
             const agregarBooks = document.getElementById("list");
             agregarBooks.replaceChildren();
+
+              
+          
             dataLibros.forEach(book => {
 
 
@@ -145,12 +145,37 @@
                 div.appendChild(button2);
                 const inputS = document.createElement("input");
                 agregarBooks.appendChild(div);
-
-
+                
+                console.log(book.length)
                 deleteLibros(button, book);
-                changeLibros(button2,book);
+                changeLibros(button2, book);
+
+
             })
+
+             if (dataLibros.length === 0) {
+
+                    document.getElementById("warningSearch").textContent = "No se encontro un libro";
+                }else{
+                    
+           document.getElementById("warningSearch").textContent = "";
+                }
+
+            
         }
+
+        let librosActuales = [];
+        const teclado2 = document.getElementById("inB");
+        function actualizarVistaB() {
+            const toStr = teclado2.value.toLowerCase().trim();
+            console.log(toStr);
+            const libros = librosActuales.filter(n => n.title.toLowerCase().includes(toStr));
+            showLibros(libros);
+        }
+
+        teclado2.addEventListener("input", async (event) => {
+            actualizarVistaB();
+        })
 
         function deleteLibros(button, book) {
 
@@ -165,7 +190,7 @@
                     }
                     const bookDelete = await deleteBook.json();
 
-                    document.getElementById("statement").textContent = `${bookDelete.mensaje}`;
+                    document.getElementById("statement").textContent = `${bookDelete.mensaje} Libro: ${bookDelete.libro.title}`;
                     await cargarLibros();
 
                 } catch (error) {
@@ -177,7 +202,7 @@
             });
         }
 
-        function changeLibros(button2,book) {
+        function changeLibros(button2, book) {
             button2.addEventListener("click", async () => {
 
                 window.location.href = `/edit?id=${book.id}`;
@@ -197,9 +222,8 @@
                 const dataLibros = await responseLibros.json();
 
                 showLibros(dataLibros);
-
-
-
+                librosActuales = dataLibros;
+                actualizarVistaB();
 
             } catch (error) {
                 console.log(error);
