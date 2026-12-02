@@ -9,13 +9,7 @@ import {
 const router = express.Router();
 
 router.post("/add", async (req, res) => {
- 
-  if( typeof req.body.title !== "string" || typeof req.body.author !== "string" || typeof req.body.genre  !== "string"  ){
-     return res.status(400).json({
-      error: "llena bien los campos",
-    });
-  }
-   const libro = prepararLibro(req.body.title, req.body.author, req.body.genre);
+  const libro = prepararLibro(req.body.title, req.body.author, req.body.genre);
 
   if (!comprobarLibroAutor(libro)) {
     return res.status(400).json({
@@ -71,49 +65,31 @@ router.delete("/delete/:id", async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-   res.status(500).json({
-      error: "Error del servidor",
-    });
+    return res.status(500).json({error: "Error del servidor"});
   }
 });
 
 router.get("/edit", async (req, res) => {
-   
+  const id = req.query.id; //query porque estoy necesitando el dato de sql
 
   try {
-
-    const id = Number(req.query.id);//query porque estoy necesitando el dato de sql
-    if (id <= 0 || Number.isInteger(id) !== true) {
-      console.log("id no valida");
-      return res.status(400).json({
-        error: "id no válida",
-      });
-    }
     const result = await db.query("SELECT * FROM books WHERE id = $1", [id]);
     const book = result.rows[0];
     if (!book) {
-     return res.status(404).json({
-        error: "No se encontro el libro",
-      });
+      return res.send("no existe el libro ");
     }
     res.render("edit.ejs", { book: book });
     console.log(result.rowCount);
   } catch (error) {
     console.error(error);
-   res.status(500).json({
-      error: "Error del servidor",
-    });
+    return res.status(500).send("Error del servidor");
   }
+
+  console.log(id);
 });
 
 router.patch("/edit", async (req, res) => {
   const id = Number(req.body.id);
-
-   if( typeof req.body.title !== "string" || typeof req.body.author !== "string" || typeof req.body.genre  !== "string"  ){
-     return res.status(400).json({
-      error: "llena bien los campos",
-    });
-  }
   const libro = prepararLibro(req.body.title, req.body.author, req.body.genre);
 
   if (!comprobarLibroAutor(libro)) {
@@ -121,13 +97,6 @@ router.patch("/edit", async (req, res) => {
       error: "debes llenar los campos",
     });
   }
-
-   if (id <= 0 || Number.isInteger(id) !== true) {
-      console.log("id no valida");
-      return res.status(400).json({
-        error: "id no válida",
-      });
-    }
 
   try {
     const result = await db.query(
@@ -151,9 +120,8 @@ router.patch("/edit", async (req, res) => {
     });
   }
   
-  
+  console.log(id, libro.title, libro.author, libro.author);
 });
-
 
 
 
@@ -162,20 +130,7 @@ router.get("/prueba", async (req, res) => {
   try {
     const result = await db.query("SELECT * FROM books");
 
-    if (result.rowCount === 0) {
-      return res.status(404).json({
-        error: "No hay libros en la biblio teca",
-      });
-    }
-
-    console.log(result.rowCount);
-
-    return res.status(200).json({
-      mensaje: "libros se muestran correctamente ",
-      libro: result.rows[0],
-      libros: result.rows,
-    });
-
+    res.json(result.rows);
   } catch (error) {
     console.error(error);
     res.status(500).json({
@@ -184,4 +139,146 @@ router.get("/prueba", async (req, res) => {
   }
 });
 
+
+router.get("/prueba/personas", async (req, res) => {
+  try {
+    const show = await db.query("SELECT * FROM  personas_prueba");
+
+    res.json({
+      personas: show.rows,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Error del servidor",
+    });
+  }
+});
+
+router.delete("/prueba/personas/:id", async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (id <= 0 || Number.isInteger(id) !== true) {
+      console.log("id no valida");
+      return res.status(400).json({
+        error: "id no válida",
+      });
+    }
+    const result = await db.query(
+      "DELETE FROM personas_prueba WHERE id = $1 RETURNING *",
+      [id],
+    );
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        error: "No se encontro lo persona",
+      });
+    }
+
+    console.log(result.rowCount);
+    console.log(req.params.id);
+
+    return res.status(200).json({
+      mensaje: "Persona eliminada correctamente",
+      persona: result.rows[0],
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Error del servidor",
+    });
+  }
+});
+
+router.patch("/prueba/personas/:id", async (req, res) => {
+  try {
+    const { nombre, edad } = req.body;
+
+    const id = Number(req.params.id);
+    if (id <= 0 || Number.isInteger(id) !== true) {
+      console.log("id no valida");
+      return res.status(400).json({
+        error: "id no válida",
+      });
+    }
+    console.log("id valida");
+
+    if (edad <= 0 || Number.isInteger(edad) !== true) {
+      console.log("edad no valida");
+      return res.status(400).json({
+        error: "Edad no válida",
+      });
+    }
+    console.log("edad valida");
+
+    if (typeof nombre !== "string" || nombre.trim() == "") {
+      console.log("nombre invalido");
+      return res.status(400).json({
+        error: "nombre no valido",
+      });
+    }
+    const nNmae = prepararnombre(nombre);
+    const result = await db.query(
+      "UPDATE  personas_prueba  SET nombre = $1, edad = $2 WHERE id = $3 RETURNING *",
+      [nNmae, edad, id],
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        error: "No se encontro lo persona",
+      });
+    }
+
+    return res.status(200).json({
+      mensaje: "Persona actualizada correctamente",
+      persona: result.rows[0],
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Error del servidor",
+    });
+  }
+});
+router.post("/prueba", async (req, res) => {
+  console.log("llegó el POST");
+  console.log(req.body);
+  const { nombre, edad } = req.body; //hace que  req.body.nombre = nombre y req.body.edad = edad
+
+  if (edad <= 0 || typeof edad !== "number") {
+    console.log("edad no valida");
+    return res.status(400).json({
+      error: "Edad no válida",
+    });
+  }
+  console.log("edad valida");
+
+  if (typeof nombre !== "string" || nombre.trim() == "") {
+    console.log("nombre invalido");
+    return res.status(400).json({
+      error: "nombre no valido",
+    });
+  }
+  const nNmae = prepararnombre(nombre);
+  console.log("nombre valido");
+
+  try {
+    const result = await db.query(
+      "INSERT INTO personas_prueba (nombre, edad) VALUES ($1, $2) RETURNING *",
+      [nNmae, edad],
+    );
+
+    //console.log(result.rows[0]);
+    //console.log(show.rows);
+
+    return res.status(201).json({
+      mensaje: "Persona creada correctamente",
+      persona: result.rows[0],
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      error: "Error conectando a la base de datos",
+    });
+  }
+});
 export default router;
